@@ -1,0 +1,36 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: movibes-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  server:
+    build: ./server
+    container_name: movibes-server
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      MONGODB_URL: mongodb://mongo:27017/Movibes
+      PORT: 5000
+      TOKEN_SECRET: Collag_Project
+      TMDB_BASE_URL: https://api.themoviedb.org/3/
+      TMDB_KEY: e9f9f1c2e648423c24806b95ed7e7e7b
+    ports:
+      - "5000:5000"
+
+  client:
+    build: ./client
+    container_name: movibes-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "3000:80"
+
+volumes:
+  mongo-data:
